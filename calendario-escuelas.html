@@ -452,7 +452,7 @@ function renderCalendario() {
   document.getElementById('month-tabs').innerHTML =
     `<div class="per-wrap ${PER_ABIERTO ? 'open' : ''}">
        <button class="per-toggle" onclick="PER_ABIERTO=!PER_ABIERTO;renderCalendario()" aria-expanded="${PER_ABIERTO}">Período: <b>${esc(per.corto || per.nombre)}</b><span class="chev">▾</span></button>
-       ${PER_ABIERTO ? `<div class="per-bar">${PERIODOS.map(p => `<button class="per-btn ${p.key === S.per ? 'active' : ''}" onclick="PER_ABIERTO=false;irPeriodo('${p.key}')">${esc(p.nombre)}</button>`).join('')}</div>` : ''}
+       ${PER_ABIERTO ? `<div class="per-bar">${PERIODOS.slice().reverse().map(p => `<button class="per-btn ${p.key === S.per ? 'active' : ''}" onclick="PER_ABIERTO=false;irPeriodo('${p.key}')">${esc(p.nombre)}</button>`).join('')}</div>` : ''}
      </div>
      <div class="mes-row">${mesesDe(per).map(k => {
        const [y, m] = k.split('-'); const n = cnt(k);
@@ -460,7 +460,7 @@ function renderCalendario() {
      }).join('')}</div>`;
   const act = document.querySelector('.month-btn.active'); if (act) act.scrollIntoView({ inline: 'center', block: 'nearest' });
 
-  const posts = DATA.filter(p => ym(p.date) === S.mes);
+  const posts = DATA.filter(p => ym(p.date) === S.mes).slice().reverse();
   const label = ymLabel(S.mes);
   document.getElementById('mes-sel').innerHTML = `Mostrando el mes de <b>${esc(label)}</b>`;
   document.getElementById('section-title').textContent = `Publicaciones de ${label.toLowerCase()}`;
