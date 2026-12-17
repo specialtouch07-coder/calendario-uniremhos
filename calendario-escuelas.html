@@ -3,597 +3,610 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calendario de Publicaciones — UNIREMHOS</title>
+<title>Bitácora de artes y publicaciones — UNIREMHOS</title>
+<meta name="claude:search" content="Bitácora de artes y publicaciones de Instagram de un departamento universitario, con vista por mes, simulación del feed del perfil y galería de artes por áreas. Cada publicación muestra fecha, tipo, estado, texto y hashtags; las artes se amplían y su texto se puede copiar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
+
+  /* ===== Key visual UNIREMHOS ===== */
   :root {
-    --gold: #F5A623;
-    --gold-dark: #633806;
-    --gold-light: #FFF3D6;
-    --black: #1A1A1A;
-    --white: #FFFFFF;
-    --gray: #F7F7F5;
-    --border: #E8E8E6;
-    --text: #1A1A1A;
-    --muted: #6B6B68;
-    --teal: #1D9E75;
-    --teal-light: #E1F5EE;
-    --coral: #D85A30;
-    --amber: #BA7517;
-    --blue: #1565C0;
-    --blue-light: #E3F2FD;
-    --purple: #6A1B9A;
-    --purple-light: #F3E5F5;
-    --green: #2E7D32;
-    --green-light: #E8F5E9;
-    --pink: #880E4F;
-    --pink-light: #FCE4EC;
+    color-scheme: light;
+    --amarillo: #FBAD18; --amarillo-s: #FFF4DC; --rojo: #ED1C24; --rojo-s: #FDE8E9;
+    --negro: #111111; --gris: #D3D5D6; --gris-s: #F4F5F5; --blanco: #FFFFFF;
+    --muted: #5F6366; --grad: linear-gradient(90deg, #ED1C24 0%, #FBAD18 100%);
+    --sombra: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.06);
   }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  body { font-family: 'Poppins', system-ui, sans-serif; background: var(--gris-s); color: var(--negro); font-size: 14px; line-height: 1.55; overflow-x: clip; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Barra superior */
+  .topbar { background: var(--blanco); position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 0 var(--gris); }
+  .topbar::after { content: ''; display: block; height: 4px; background: var(--grad); }
+  .topbar-in { max-width: 1080px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
+  .marca { display: flex; align-items: center; }
+  .marca img { height: 46px; width: auto; display: block; }
+  .vistas { margin-left: auto; display: flex; gap: 8px; }
+  .view-btn { white-space: nowrap; font: inherit; font-size: 13px; font-weight: 500; padding: 7px 16px 7px 8px; border-radius: 999px; border: 1.5px solid var(--rojo); background: #fff; color: var(--negro); cursor: pointer; min-height: 38px; display: inline-flex; align-items: center; gap: 8px; }
+  .view-btn::before { content: "›"; width: 22px; height: 22px; border-radius: 50%; background: var(--rojo); color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 700; line-height: 1; padding-bottom: 2px; }
+  .view-btn.active { background: var(--rojo); color: #fff; font-weight: 600; }
+  .view-btn.active::before { background: #fff; color: var(--rojo); }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-    background: var(--gray);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.5;
-  }
+  /* Portada (artes madre: fondo blanco, titular negro + rojo, lazos y onda en degradado) */
+  .hero { background: #fff; position: relative; overflow: hidden; border-bottom: 1px solid var(--gris); }
+  .hero-in { max-width: 1080px; margin: 0 auto; padding: 38px 24px 42px; position: relative; z-index: 1; }
+  .hero-kicker { font-size: 13px; font-weight: 600; color: var(--amarillo); }
+  .hero h1 { font-size: clamp(30px, 5.4vw, 48px); font-weight: 700; line-height: 1.08; margin: 6px 0 10px; color: var(--negro); }
+  .hero h1 em { font-style: normal; color: var(--rojo); font-weight: 700; }
+  .hero-ctx { display: inline-block; font-size: 15px; font-weight: 600; color: var(--negro); background: var(--amarillo); padding: 4px 14px; border-radius: 999px; margin-bottom: 8px; }
+  .hero-sub { font-size: 15px; font-weight: 400; color: #333; max-width: 520px; }
+  .lazos { position: absolute; right: 70px; top: -20px; width: 300px; height: 230px; pointer-events: none; opacity: .95; }
+  .onda { position: absolute; right: 0; bottom: 0; width: 46%; height: 70px; pointer-events: none; }
+  @media (max-width: 700px) { .lazos { right: -110px; opacity: .45; } .onda { width: 80%; height: 40px; } .topbar-in { flex-wrap: wrap; } .vistas { margin-left: 0; width: 100%; overflow-x: auto; } .marca img { height: 38px; } }
 
-  /* HEADER */
-  .header {
-    background: var(--black);
-    padding: 0;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    border-bottom: 3px solid var(--gold);
-  }
+  /* Meses */
+  .month-bar { background: var(--blanco); border-bottom: 1px solid var(--gris); }
+  .month-bar-inner { max-width: 1080px; margin: 0 auto; padding: 12px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .per-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .per-toggle { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 4px 0; min-height: 32px; display: inline-flex; align-items: center; gap: 4px; }
+  .per-toggle b { color: var(--negro); font-weight: 600; }
+  .per-toggle .chev { color: var(--rojo); font-size: 12px; margin-left: 4px; transition: transform .2s; display: inline-block; }
+  .per-wrap.open .chev { transform: rotate(180deg); }
+  .per-bar { display: flex; gap: 0; border: 1.5px solid var(--rojo); border-radius: 999px; padding: 3px; max-width: 100%; overflow-x: auto; }
+  .per-btn { font: inherit; flex: none; font-size: 13px; font-weight: 600; padding: 7px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--negro); cursor: pointer; min-height: 36px; white-space: nowrap; }
+  .per-btn.active { background: var(--rojo); color: #fff; }
+  .mes-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .mes-row::-webkit-scrollbar { display: none; }
+  .month-btn .cnt { margin-left: 6px; font-size: 11px; background: var(--gris-s); border-radius: 99px; padding: 0 7px; }
+  .month-btn.active .cnt { background: rgba(255,255,255,.55); }
+  .month-btn.vacio { color: #9aa0a3; border-style: dashed; }
+  .month-bar-inner::-webkit-scrollbar { display: none; }
+  .month-btn { flex: none; font: inherit; white-space: nowrap; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--gris); background: var(--blanco); color: var(--muted); cursor: pointer; min-height: 38px; }
+  .month-btn:hover { border-color: var(--amarillo); color: var(--negro); }
+  .month-btn.active { background: var(--amarillo); border-color: var(--amarillo); color: var(--negro); }
+  .month-btn .yr { font-size: 10px; opacity: .65; margin-left: 4px; }
 
-  .header-inner {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 26px 24px 56px; }
 
-  .logo-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  /* Indicadores */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+  .stat { background: var(--blanco); border-radius: 16px; padding: 18px 18px 16px; box-shadow: var(--sombra); position: relative; overflow: hidden; }
+  .stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--amarillo); }
+  .stat:nth-child(2)::before { background: var(--rojo); }
+  .stat:nth-child(3)::before { background: var(--grad); }
+  .stat:nth-child(4)::before { background: var(--gris); }
+  .stat-num { font-size: 34px; font-weight: 700; line-height: 1; }
+  .stat:nth-child(1) .stat-num { color: var(--amarillo); } .stat:nth-child(2) .stat-num { color: var(--rojo); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
-  .logo-icon {
-    width: 40px;
-    height: 40px;
-    background: var(--gold);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 18px;
-    color: var(--gold-dark);
-    flex-shrink: 0;
-  }
+  .progress-wrap { background: var(--blanco); border-radius: 16px; padding: 16px 18px; margin-bottom: 22px; box-shadow: var(--sombra); }
+  .progress-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .progress-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .progress-pct { font-size: 13px; font-weight: 700; color: var(--rojo); }
+  .progress-bar { height: 10px; background: var(--gris-s); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--grad); border-radius: 99px; transition: width .5s; }
 
-  .logo-text strong {
-    display: block;
-    color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; font-size: 12px; color: var(--muted); }
+  .legend-title { font-weight: 700; color: var(--negro); }
+  .leg { display: flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
 
-  .logo-text span {
-    color: var(--gold);
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
+  .section-head { display: flex; align-items: center; gap: 12px; margin: 6px 0 16px; }
+  .section-title { font-size: 15px; font-weight: 600; white-space: nowrap; background: var(--gris); color: var(--negro); padding: 6px 16px; border-radius: 6px; }
+  .section-line { flex: 1; height: 1px; background: var(--gris); }
 
-  .header-meta {
-    text-align: right;
-  }
+  /* Tarjetas de publicación */
+  .posts-grid { display: flex; flex-direction: column; gap: 14px; }
+  .post-card { background: var(--blanco); border-radius: 18px; box-shadow: var(--sombra); display: grid; grid-template-columns: 86px minmax(0,1fr); overflow: hidden; transition: transform .15s, box-shadow .15s; }
+  .post-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 12px 28px rgba(0,0,0,.09); }
+  .dtile { background: #fff; border-right: 3px solid var(--amarillo); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 6px; text-align: center; }
+  .dtile small { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: capitalize; }
+  .dtile b { font-size: 32px; font-weight: 800; line-height: 1; color: var(--negro); }
+  .dtile span { font-size: 12px; font-weight: 700; color: var(--rojo); text-transform: uppercase; letter-spacing: .5px; }
+  .pc-main { padding: 14px 18px 16px; }
+  .post-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .post-title { font-size: 15px; font-weight: 700; flex: 1 1 100%; order: -1; line-height: 1.3; }
+  .post-card-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px 24px; }
+  .post-card-body.with-thumb { grid-template-columns: 120px minmax(0,1fr) minmax(0,1fr); }
+  .thumb-sm { grid-row: span 3; width: 120px; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; cursor: zoom-in; background: var(--gris-s); box-shadow: var(--sombra); }
+  @media (max-width: 700px) { .post-card { grid-template-columns: 64px minmax(0,1fr); } .dtile b { font-size: 24px; } .post-card-body, .post-card-body.with-thumb { grid-template-columns: minmax(0,1fr); } .thumb-sm { grid-row: auto; } }
+  .field-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  .field-value { font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .field-value.arte { font-weight: 600; color: var(--negro); }
+  .field-value.hashtags { color: #1565C0; font-size: 12px; }
 
-  .header-meta .mes-label {
-    color: var(--gold);
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
+  /* Etiquetas */
+  .tipo-badge, .cat-badge, .estado-badge, .area-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .tipo-feed { background: #fff; color: var(--negro); border: 1.5px solid var(--negro); }
+  .tipo-story { background: var(--amarillo); color: var(--negro); }
+  .tipo-event { background: #E1F5EE; color: #085041; }
+  .tipo-previa { background: var(--rojo-s); color: #B3141A; }
+  .cat-badge { background: var(--gris-s); color: #3C4043; }
+  .area-badge { background: var(--rojo); color: #fff; }
+  .est-Publicado { background: #E6F4EA; color: #1E7B34; }
+  .est-Programado-para-publicar, .est-Aprobado { background: #E3F2FD; color: #1565C0; }
+  .est-En-revision, .est-Pendiente-por-aprobacion, .est-Pendiente { background: var(--amarillo-s); color: #9A5B00; }
+  .est-Borrador { background: var(--gris-s); color: var(--muted); }
+  .est-No-se-publico, .est-Rechazado { background: var(--rojo-s); color: #B3141A; }
 
-  .header-meta .ig-handle {
-    color: #888;
-    font-size: 11px;
-    margin-top: 2px;
-  }
+  /* Galería */
+  .area-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .area-btn { font: inherit; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--gris); background: var(--blanco); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+  .area-btn:hover { border-color: var(--amarillo); color: var(--negro); }
+  .area-btn .n { background: var(--gris-s); border-radius: 99px; padding: 0 8px; font-size: 11px; }
+  .area-btn.active { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+  .area-btn.active .n { background: rgba(255,255,255,.25); color: #fff; }
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .toolbar select { font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--gris); background: var(--blanco); min-height: 38px; }
+  .toolbar .hint { font-size: 13px; color: var(--muted); margin-left: auto; font-weight: 500; }
+  .copy-link { font: inherit; font-size: 13px; font-weight: 600; color: var(--rojo); background: none; border: none; cursor: pointer; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  .g-card { background: var(--blanco); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; cursor: zoom-in; box-shadow: var(--sombra); transition: transform .15s, box-shadow .15s; }
+  .g-card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 14px 30px rgba(0,0,0,.12); }
+  .g-img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: var(--gris-s); display: block; }
+  .g-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .g-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .g-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .empty, .empty-box { background: var(--blanco); border: 2px dashed var(--gris); border-radius: 18px; padding: 40px 24px; text-align: center; color: var(--muted); }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-box strong { color: var(--negro); display: block; margin-bottom: 6px; font-size: 16px; }
+  .empty-box p { font-size: 13px; max-width: 480px; margin: 0 auto; }
 
-  /* MONTH TABS */
-  .month-bar {
-    background: #111;
-    border-bottom: 1px solid #2a2a2a;
-  }
+  /* Lightbox */
+  .lb { position: fixed; inset: 0; background: rgba(20,20,20,.82); z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
+  .lb.open { display: flex; }
+  .lb-panel { background: var(--blanco); border-radius: 20px; max-width: 1000px; width: 100%; max-height: 92vh; display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); overflow: hidden; }
+  .lb-img-wrap { background: var(--gris-s); display: flex; align-items: center; justify-content: center; }
+  .lb-img { max-width: 100%; max-height: 92vh; object-fit: contain; display: block; }
+  .lb-info { padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; border-top: 4px solid transparent; border-image: var(--grad) 1; }
+  .lb-info h3 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .lb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--gris); background: var(--blanco); color: var(--negro); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+  .btn.primary { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+  .btn { border-color: var(--rojo); }
+  .lb-close { position: absolute; top: 14px; right: 18px; color: #fff; font-size: 30px; background: none; border: none; cursor: pointer; line-height: 1; }
+  @media (max-width: 760px) { .lb-panel { grid-template-columns: minmax(0,1fr); } .lb-img { max-height: 50vh; } }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--rojo); color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .2s; z-index: 200; pointer-events: none; }
+  .toast.show { opacity: 1; }
 
-  .month-bar-inner {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 24px;
-    display: flex;
-    gap: 0;
-  }
+  /* Pie institucional */
+  .footer { background: var(--gris); padding: 28px 24px 30px; text-align: center; color: var(--negro); border-top: 4px solid var(--amarillo); }
+  .footer img { height: 40px; width: auto; margin-bottom: 10px; }
+  .footer p { font-size: 13px; line-height: 1.8; }
+  .footer b { font-weight: 600; }
+  .aviso-preview { background: var(--rojo-s); color: #B3141A; text-align: center; font-size: 12px; padding: 7px 16px; font-weight: 500; }
 
-  .month-btn {
-    padding: 12px 24px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #888;
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    cursor: pointer;
-    transition: all 0.15s;
-    letter-spacing: 0.3px;
-  }
+  /* Vista Feed IG */
+  .ig { max-width: 640px; margin: 0 auto; background: var(--blanco); border-radius: 20px; box-shadow: var(--sombra); padding: 24px 0 8px; }
+  .ig-head { display: flex; gap: 22px; align-items: center; padding: 0 24px 18px; }
+  .ig-avatar { width: 96px; height: 96px; border-radius: 50%; padding: 3px; background: var(--grad); flex: none; }
+  .ig-avatar > div { width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 3px solid #fff; display: grid; place-items: center; overflow: hidden; }
+  .ig-avatar img { width: 70%; height: auto; }
+  .ig-user { font-size: 20px; font-weight: 600; }
+  .ig-counts { display: flex; gap: 18px; font-size: 14px; margin: 4px 0 6px; flex-wrap: wrap; }
+  .ig-counts b { font-weight: 700; }
+  .ig-bio { font-size: 13px; line-height: 1.45; }
+  .ig-stories { display: flex; gap: 14px; overflow-x: auto; padding: 4px 24px 16px; scrollbar-width: none; }
+  .ig-stories::-webkit-scrollbar { display: none; }
+  .ig-story { flex: none; width: 70px; text-align: center; cursor: pointer; background: none; border: 0; font: inherit; }
+  .ig-story .r { width: 66px; height: 66px; border-radius: 50%; padding: 2px; background: var(--grad); margin: 0 auto 4px; }
+  .ig-story .r > div { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; background: var(--amarillo-s) center/cover; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--rojo); }
+  .ig-story span { font-size: 11px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ig-tabs { border-top: 1px solid var(--gris); display: flex; justify-content: center; }
+  .ig-tabs span { font-size: 12px; font-weight: 600; padding: 12px 0; border-top: 2px solid var(--rojo); margin-top: -1px; letter-spacing: .5px; }
+  .ig-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; }
+  .ig-cell { position: relative; aspect-ratio: 4/5; background: var(--gris-s); overflow: hidden; cursor: pointer; border: 0; padding: 0; font: inherit; }
+  .ig-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+  .ig-cell:hover img { transform: scale(1.04); }
+  .ig-ph { position: absolute; inset: 0; background: var(--grad); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; text-align: left; font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .ig-ph small { font-weight: 500; opacity: .9; font-size: 10px; }
+  .ig-flag { position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--rojo); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .ig-hover { position: absolute; inset: 0; background: rgba(0,0,0,.45); color: #fff; opacity: 0; transition: opacity .2s; display: grid; place-items: center; font-size: 12px; font-weight: 600; padding: 10px; text-align: center; }
+  .ig-cell:hover .ig-hover { opacity: 1; }
+  .ig-nota { font-size: 12px; color: var(--muted); padding: 14px 24px 10px; text-align: center; }
+  @media (max-width: 560px) { .ig { border-radius: 0; margin: 0 -24px; } .ig-avatar { width: 72px; height: 72px; } .ig-head { gap: 14px; } }
 
-  .month-btn:hover { color: #ccc; }
-  .month-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  [hidden] { display: none !important; }
 
-  /* CONTAINER */
-  .container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 24px 24px 48px;
-  }
-
-  /* STATS ROW */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .stat {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    text-align: center;
-  }
-
-  .stat-num {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--gold);
-    line-height: 1;
-  }
-
-  .stat-label {
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 4px;
-  }
-
-  /* SECTION HEADER */
-  .section-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-    margin-top: 8px;
-  }
-
-  .section-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .section-line {
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  /* POST CARDS */
-  .posts-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .post-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    transition: box-shadow 0.15s;
-  }
-
-  .post-card:hover {
-    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
-  }
-
-  .post-card-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    background: #FAFAF8;
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
-  }
-
-  .date-badge {
-    background: var(--black);
-    color: var(--gold);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 5px;
-    white-space: nowrap;
-    letter-spacing: 0.3px;
-  }
-
-  .tipo-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 20px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-  }
-
-  .tipo-feed     { background: var(--black); color: #fff; }
-  .tipo-story    { background: var(--gold-light); color: var(--gold-dark); }
-  .tipo-event    { background: var(--teal-light); color: #085041; }
-  .tipo-previa   { background: #FFF3E0; color: #E65100; }
-
-  .cat-badge {
-    font-size: 10px;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 20px;
-    white-space: nowrap;
-  }
-
-  .cat-Promocion                   { background: var(--blue-light); color: var(--blue); }
-  .cat-Talleres-Diplomados         { background: var(--teal-light); color: #085041; }
-  .cat-Plan-de-Escuelas            { background: var(--purple-light); color: var(--purple); }
-  .cat-Institucional               { background: #FFF3E0; color: #E65100; }
-  .cat-Admisiones-Inscripciones    { background: #FFF8E1; color: #F57F17; }
-  .cat-Evento                      { background: var(--pink-light); color: var(--pink); }
-  .cat-Testimonios-Historias       { background: var(--green-light); color: var(--green); }
-
-  .post-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    flex: 1;
-    min-width: 120px;
-  }
-
-  .post-card-body {
-    padding: 14px 16px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 24px;
-  }
-
-  @media (max-width: 600px) {
-    .post-card-body { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  .field { }
-
-  .field-label {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-
-  .field-value {
-    font-size: 12px;
-    color: var(--text);
-    line-height: 1.6;
-    white-space: pre-wrap;
-  }
-
-  .field-value.arte {
-    color: var(--gold);
-    font-weight: 600;
-  }
-
-  .field-value.hashtags {
-    color: var(--blue);
-    font-size: 11px;
-  }
-
-  .field-value.na {
-    color: #ccc;
-    font-style: italic;
-  }
-
-  /* LEGEND */
-  .legend {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 20px;
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .legend-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    margin-right: 4px;
-  }
-
-  .leg {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .leg-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    flex-shrink: 0;
-  }
-
-  /* FOOTER */
-  .footer {
-    background: var(--black);
-    padding: 28px 24px;
-    text-align: center;
-    margin-top: 40px;
-  }
-
-  .footer p {
-    color: #666;
-    font-size: 12px;
-    line-height: 2;
-  }
-
-  .footer strong { color: var(--gold); }
-
-  /* EMPTY STATE */
-  .empty {
-    text-align: center;
-    padding: 60px 24px;
-    color: var(--muted);
-  }
-
-  .empty-icon { font-size: 40px; margin-bottom: 12px; }
-  .empty p { font-size: 14px; }
-
-  /* PROGRESS BAR */
-  .progress-wrap {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 20px;
-  }
-
-  .progress-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .progress-label { font-size: 12px; color: var(--muted); }
-  .progress-pct { font-size: 13px; font-weight: 700; color: var(--teal); }
-  .progress-bar { height: 5px; background: var(--gray); border-radius: 10px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--teal); border-radius: 10px; transition: width .4s; }
+  .mes-sel { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+  .mes-sel b { color: var(--negro); font-size: 22px; font-weight: 700; margin-left: 4px; }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header class="header">
-  <div class="header-inner">
-    <div class="logo-wrap">
-      <div class="logo-icon">U</div>
-      <div class="logo-text">
-        <strong>UNIREMHOS</strong>
-        <span>Educación Continua y Promociones</span>
-      </div>
-    </div>
-    <div class="header-meta">
-      <div class="mes-label" id="header-mes">Junio 2026</div>
-      <div class="ig-handle">@uniremhosrd · Plan de publicaciones</div>
-    </div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="marca" href="#"><img src="logo-uniremhos.png" alt="Universidad UNIREMHOS Eugenio María de Hostos" height="46"></a>
+    <nav class="vistas">
+      <button class="view-btn" data-view="calendario" onclick="go({view:'calendario'})">Calendario</button>
+      <button class="view-btn" data-view="feed" onclick="go({view:'feed'})">Feed IG</button>
+      <button class="view-btn" data-view="galeria" onclick="go({view:'galeria'})">Galería de artes</button>
+    </nav>
   </div>
 </header>
 
-<!-- MONTH TABS -->
-<div class="month-bar">
-  <div class="month-bar-inner">
-    <button class="month-btn active" onclick="setMes('jun', this)">Junio</button>
-    <button class="month-btn" onclick="setMes('jul', this)">Julio</button>
-    <button class="month-btn" onclick="setMes('ago', this)">Agosto</button>
+<section class="hero">
+  <svg class="lazos" viewBox="0 0 420 300" aria-hidden="true">
+    <g fill="none" stroke-width="3" transform="rotate(-22 210 150)">
+      <g stroke="#ED1C24"><rect x="40" y="40" width="96" height="250" rx="48"/><rect x="26" y="26" width="124" height="278" rx="62"/><rect x="12" y="12" width="152" height="306" rx="76"/></g>
+      <g stroke="#FBAD18"><rect x="230" y="-10" width="96" height="250" rx="48"/><rect x="216" y="-24" width="124" height="278" rx="62"/><rect x="202" y="-38" width="152" height="306" rx="76"/></g>
+    </g>
+  </svg>
+  <svg class="onda" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#ED1C24"/><stop offset="1" stop-color="#FBAD18"/></linearGradient></defs>
+    <path d="M0 160 C 180 150, 380 110, 600 0 L 600 160 Z" fill="url(#gr)"/>
+  </svg>
+  <div class="hero-in">
+    <div class="hero-kicker">Dpto. de Promociones · @UNIREMHOSRD</div>
+    <h1>Bitácora de artes<br><em>y publicaciones</em></h1>
+    <div class="hero-sub" id="header-sub"></div>
   </div>
+</section>
+
+<div class="month-bar" id="month-bar">
+  <div class="month-bar-inner" id="month-tabs"></div>
 </div>
 
-<!-- MAIN -->
 <main class="container">
 
-  <!-- STATS -->
-  <div class="stats" id="stats"></div>
+  <!-- ===== VISTA CALENDARIO ===== -->
+  <section id="view-calendario">
+    <div class="mes-sel" id="mes-sel"></div>
+    <div class="stats" id="stats"></div>
 
-  <!-- PROGRESS -->
-  <div class="progress-wrap">
-    <div class="progress-head">
-      <span class="progress-label" id="prog-label">Publicaciones del mes</span>
-      <span class="progress-pct" id="prog-pct">0 publicadas</span>
+    <div class="progress-wrap">
+      <div class="progress-head">
+        <span class="progress-label" id="prog-label"></span>
+        <span class="progress-pct" id="prog-pct"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
     </div>
-    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
-  </div>
 
-  <!-- LEGEND -->
-  <div class="legend">
-    <span class="legend-title">Tipo</span>
-    <div class="leg"><div class="leg-dot" style="background:#1A1A1A"></div>Feed</div>
-    <div class="leg"><div class="leg-dot" style="background:#FFF3D6;border:1px solid #F5A623"></div>Historia</div>
-    <div class="leg"><div class="leg-dot" style="background:#E1F5EE"></div>Evento</div>
-    <div class="leg"><div class="leg-dot" style="background:#FFF3E0"></div>Previa</div>
-  </div>
+    <div class="legend" hidden>
+      <span class="legend-title">Tipo</span>
+      <div class="leg"><div class="leg-dot" style="background:#1A1A1A"></div>Feed</div>
+      <div class="leg"><div class="leg-dot" style="background:#FFF3D6;border:1px solid #F5A623"></div>Historia</div>
+      <div class="leg"><div class="leg-dot" style="background:#E1F5EE"></div>Evento</div>
+      <div class="leg"><div class="leg-dot" style="background:#FFF3E0"></div>Previa</div>
+    </div>
 
-  <!-- SECTION HEADER -->
-  <div class="section-head">
-    <span class="section-title" id="section-title">Publicaciones · Junio</span>
-    <div class="section-line"></div>
-  </div>
+    <div class="section-head">
+      <span class="section-title" id="section-title"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="posts-grid" id="posts-container"></div>
+  </section>
 
-  <!-- POSTS -->
-  <div class="posts-grid" id="posts-container"></div>
+  <!-- ===== VISTA FEED IG ===== -->
+  <section id="view-feed" hidden>
+    <div class="ig">
+      <div class="ig-head">
+        <div class="ig-avatar"><div><img src="icono-uniremhos.png" alt=""></div></div>
+        <div class="ig-info">
+          <div class="ig-user">uniremhosrd</div>
+          <div class="ig-counts" id="ig-counts"></div>
+          <div class="ig-bio"><b>Universidad Eugenio María de Hostos</b><br>Santo Domingo · San Cristóbal</div>
+        </div>
+      </div>
+      <div class="ig-stories" id="ig-stories"></div>
+      <div class="ig-tabs"><span class="on">Publicaciones</span></div>
+      <div class="ig-grid" id="ig-grid"></div>
+      <p class="ig-nota">Simulación del perfil: piezas de feed publicadas y las que vienen (marcadas), de la más reciente a la más antigua. Sirve para ver cómo quedará la cuadrícula antes de publicar.</p>
+    </div>
+  </section>
+
+  <!-- ===== VISTA GALERÍA ===== -->
+  <section id="view-galeria" hidden>
+    <div class="area-bar" id="area-tabs"></div>
+    <div class="toolbar">
+      <select id="g-mes" onchange="go({gmes:this.value})"></select>
+      <button class="copy-link" onclick="copiarEnlaceArea()">🔗 Copiar enlace de esta pestaña</button>
+      <span class="hint" id="g-count"></span>
+    </div>
+    <div id="gallery-container"></div>
+  </section>
 
 </main>
 
-<!-- FOOTER -->
 <footer class="footer">
+  <img src="logo-uniremhos.png" alt="UNIREMHOS" height="40">
   <p>
-    <strong>Universidad Eugenio María de Hostos — UNIREMHOS</strong><br>
+    
     Av. Abraham Lincoln No. 126, esq. José Contreras · Santo Domingo<br>
-    SD: (809) 532-3739 · SC: (809) 528-7585 · info@uniremhos.edu.do
+    SD: (809) 532-3739 · SC: (809) 528-7585 · info@uniremhos.edu.do<br><b>@UNIREMHOSRD · www.uniremhos.edu.do</b>
   </p>
 </footer>
 
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" onclick="if(event.target===this)cerrarLB()">
+  <button class="lb-close" onclick="cerrarLB()" aria-label="Cerrar">×</button>
+  <div class="lb-panel">
+    <div class="lb-img-wrap"><img class="lb-img" id="lb-img" alt=""></div>
+    <div class="lb-info" id="lb-info"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script src="posts.js"></script>
 <script>
-const MES_NOMBRES = { jun: 'Junio', jul: 'Julio', ago: 'Agosto' };
+/* =========================================================
+   CONFIGURACIÓN — para agregar un área: añádela aquí y en
+   la columna "Área" de Notion con el mismo nombre.
+   ========================================================= */
+const AREAS = [
+  { key: 'academica',  nombre: 'Académica' },
+  { key: 'negocios',   nombre: 'Negocios' },
+  { key: 'medicina',   nombre: 'Medicina' },
+  { key: 'odontologia', nombre: 'Odontología' },
+  { key: 'enfermeria', nombre: 'Enfermería' },
+  { key: 'caja',       nombre: 'Caja' },
+  { key: 'ec',         nombre: 'Educación Continua' },
+  { key: 'derecho',    nombre: 'Derecho' },
+  { key: 'maestrias',  nombre: 'Maestrías' },
+  { key: 'tecnicos',   nombre: 'Técnicos' },
+  { key: 'psicologia', nombre: 'Psicología Educativa' },
+  { key: 'sistemas',   nombre: 'Sistemas Computacionales' },
+  { key: 'admisiones', nombre: 'Admisiones' },
+  { key: 'institucional', nombre: 'Institucional' },
+];
+// Períodos de la bitácora (desde / hasta en formato AAAA-MM). Para mover el corte, cambie aquí.
+const PERIODOS = [
+  { key: 'p1', corto: 'Jun – Oct 2026', nombre: 'Junio – Octubre 2026', desde: '2026-06', hasta: '2026-10' },
+  { key: 'p2', corto: 'Nov 2026 – Abr 2027', nombre: 'Noviembre 2026 – Abril 2027', desde: '2026-11', hasta: '2027-04' },
+];
+// Solo estos estados se muestran en la galería
+const ESTADOS_GALERIA = ['Aprobado', 'Programado para publicar', 'Publicado'];
+const CARPETA_ARTES = 'artes/';
+
 const TIPO_LABELS = { feed: 'Feed', story: 'Historia', event: 'Evento', previa: 'Previa' };
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-let mesActual = 'jun';
+/* ---------- utilidades ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ym = d => d.slice(0, 7);
+const ymLabel = k => { const [y, m] = k.split('-'); return `${MESES[+m - 1]} ${y}`; };
+const formatDate = d => new Date(d.slice(0,10) + 'T12:00:00')
+  .toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short' })
+  .replace(/^\w/, c => c.toUpperCase());
+const areaKey = nombre => (AREAS.find(a => slug(a.nombre).toLowerCase() === slug(nombre).toLowerCase()) || {}).key || '';
 
-function detectMesActual() {
-  const m = new Date().getMonth();
-  if (m === 5) return 'jun';
-  if (m === 6) return 'jul';
-  if (m === 7) return 'ago';
-  return 'jun';
+// Acepta: nombre de archivo en /artes, URL directa, o enlace de Google Drive
+function imgUrl(img) {
+  if (!img) return '';
+  img = img.trim();
+  const drive = img.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  if (drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1600`;
+  if (/^https?:\/\//.test(img)) return img;
+  return CARPETA_ARTES + img.split('/').map(encodeURIComponent).join('/');
 }
 
-function formatDate(dateStr) {
-  const d = new Date(dateStr + 'T12:00:00');
-  return d.toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short' })
-    .replace(/^\w/, c => c.toUpperCase());
-}
+const DATA = (typeof POSTS !== 'undefined' ? POSTS : []).map(p => ({ ...p, _area: areaKey(p.area), _img: imgUrl(p.img) }))
+  .sort((a, b) => a.date.localeCompare(b.date));
+const MESES_DATA = [...new Set(DATA.map(p => ym(p.date)))].sort();
+function mesesDe(per) { const r = []; let [y, m] = per.desde.split('-').map(Number); const [y2, m2] = per.hasta.split('-').map(Number);
+  while (y < y2 || (y === y2 && m <= m2)) { r.push(`${y}-${String(m).padStart(2,'0')}`); m++; if (m > 12) { m = 1; y++; } } return r; }
+const perDeMes = k => PERIODOS.find(p => k >= p.desde && k <= p.hasta) || PERIODOS[PERIODOS.length - 1];
+const TODOS_MESES = [...new Set([...PERIODOS.flatMap(mesesDe), ...MESES_DATA])].sort();
 
-function catClass(cat) {
-  return (cat || '').replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-}
+/* ---------- estado (en la URL, para compartir enlaces) ---------- */
+let PER_ABIERTO = false;
+let S = { view: 'calendario', mes: '', per: '', area: 'todas', gmes: 'todos' };
 
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const hoy = new Date(); const actual = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}`;
+  S.view = ['galeria','feed'].includes(q.get('vista')) ? q.get('vista') : 'calendario';
+  S.mes  = TODOS_MESES.includes(q.get('mes')) ? q.get('mes') : (TODOS_MESES.includes(actual) ? actual : MESES_DATA[MESES_DATA.length - 1]);
+  S.per  = perDeMes(S.mes).key;
+  S.area = AREAS.some(a => a.key === q.get('area')) ? q.get('area') : 'todas';
+  S.gmes = MESES_DATA.includes(q.get('gmes')) ? q.get('gmes') : 'todos';
+}
+function writeHash() {
+  const q = new URLSearchParams();
+  if (S.view === 'feed') q.set('vista', 'feed');
+  else if (S.view === 'galeria') {
+    q.set('vista', 'galeria');
+    if (S.area !== 'todas') q.set('area', S.area);
+    if (S.gmes !== 'todos') q.set('gmes', S.gmes);
+  } else q.set('mes', S.mes);
+  history.replaceState(null, '', '#' + q.toString());
+}
+function irPeriodo(key) {
+  const per = PERIODOS.find(p => p.key === key); const ms = mesesDe(per);
+  const conDatos = ms.filter(k => MESES_DATA.includes(k));
+  const hoy = new Date(); const actual = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}`;
+  go({ per: key, mes: ms.includes(actual) ? actual : (conDatos[conDatos.length - 1] || ms[0]) });
+}
+function go(patch) { if (patch.mes && !patch.per) patch.per = perDeMes(patch.mes).key; Object.assign(S, patch); writeHash(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+/* ---------- badges ---------- */
+const estadoBadge = e => e ? `<span class="estado-badge est-${slug(e)}">${esc(e)}</span>` : '';
+const areaBadge = p => p.area ? `<span class="area-badge">${esc(p.area)}</span>` : '';
+const catBadge = c => c ? `<span class="cat-badge cat-${slug(c)}">${esc(c)}</span>` : '';
+
+/* ---------- render general ---------- */
+function resumenGeneral() {
+  const per = PERIODOS.find(p => p.key === S.per) || PERIODOS[0];
+  const ds = DATA.filter(p => ym(p.date) >= per.desde && ym(p.date) <= per.hasta);
+  const pub = ds.filter(p => p.estado === 'Publicado').length;
+  const artes = ds.filter(p => p._img).length;
+  return `Período ${per.nombre} · ${ds.length} publicaciones · ${pub} publicadas · ${artes} artes cargadas`;
+}
 function render() {
-  const mes = mesActual;
-  const posts = POSTS.filter(p => p.month === mes).sort((a, b) => a.date.localeCompare(b.date));
-  const mesNombre = MES_NOMBRES[mes];
+  document.getElementById('header-sub').textContent = resumenGeneral();
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+  document.getElementById('view-calendario').hidden = S.view !== 'calendario';
+  document.getElementById('view-galeria').hidden = S.view !== 'galeria';
+  document.getElementById('view-feed').hidden = S.view !== 'feed';
+  document.getElementById('month-bar').hidden = S.view !== 'calendario';
+  ({ calendario: renderCalendario, galeria: renderGaleria, feed: renderFeed })[S.view]();
+}
 
-  document.getElementById('header-mes').textContent = mesNombre + ' 2026';
-  document.getElementById('section-title').textContent = `Publicaciones · ${mesNombre}`;
+/* ---------- CALENDARIO ---------- */
+function renderCalendario() {
+  const per = PERIODOS.find(p => p.key === S.per);
+  const cnt = k => DATA.filter(p => ym(p.date) === k).length;
+  document.getElementById('month-tabs').innerHTML =
+    `<div class="per-wrap ${PER_ABIERTO ? 'open' : ''}">
+       <button class="per-toggle" onclick="PER_ABIERTO=!PER_ABIERTO;renderCalendario()" aria-expanded="${PER_ABIERTO}">Período: <b>${esc(per.corto || per.nombre)}</b><span class="chev">▾</span></button>
+       ${PER_ABIERTO ? `<div class="per-bar">${PERIODOS.map(p => `<button class="per-btn ${p.key === S.per ? 'active' : ''}" onclick="PER_ABIERTO=false;irPeriodo('${p.key}')">${esc(p.nombre)}</button>`).join('')}</div>` : ''}
+     </div>
+     <div class="mes-row">${mesesDe(per).map(k => {
+       const [y, m] = k.split('-'); const n = cnt(k);
+       return `<button class="month-btn ${k === S.mes ? 'active' : ''} ${n ? '' : 'vacio'}" onclick="go({mes:'${k}'})">${MESES[+m-1]}<span class="yr">${y}</span><span class="cnt">${n}</span></button>`;
+     }).join('')}</div>`;
+  const act = document.querySelector('.month-btn.active'); if (act) act.scrollIntoView({ inline: 'center', block: 'nearest' });
 
-  const feed    = posts.filter(p => p.tipo === 'feed').length;
-  const stories = posts.filter(p => p.tipo === 'story').length;
-  const eventos = posts.filter(p => p.tipo === 'event').length;
-  const previas = posts.filter(p => p.tipo === 'previa').length;
+  const posts = DATA.filter(p => ym(p.date) === S.mes);
+  const label = ymLabel(S.mes);
+  document.getElementById('mes-sel').innerHTML = `Mostrando el mes de <b>${esc(label)}</b>`;
+  document.getElementById('section-title').textContent = `Publicaciones de ${label.toLowerCase()}`;
 
+  const n = t => posts.filter(p => p.tipo === t).length;
+  const pub = posts.filter(p => p.estado === 'Publicado').length;
   document.getElementById('stats').innerHTML = `
     <div class="stat"><div class="stat-num">${posts.length}</div><div class="stat-label">Total</div></div>
-    <div class="stat"><div class="stat-num">${feed}</div><div class="stat-label">Feed</div></div>
-    <div class="stat"><div class="stat-num">${stories}</div><div class="stat-label">Historias</div></div>
-    <div class="stat"><div class="stat-num">${eventos + previas}</div><div class="stat-label">Eventos / Previas</div></div>
-  `;
+    <div class="stat"><div class="stat-num">${pub}</div><div class="stat-label">Publicadas</div></div>
+    <div class="stat"><div class="stat-num">${n('feed')}</div><div class="stat-label">Feed</div></div>
+    <div class="stat"><div class="stat-num">${n('story') + n('event') + n('previa')}</div><div class="stat-label">Historias / Previas</div></div>`;
+  const pct = posts.length ? Math.round(pub / posts.length * 100) : 0;
+  document.getElementById('prog-label').textContent = `Avance de publicación · ${label}`;
+  document.getElementById('prog-pct').textContent = `${pub} de ${posts.length} publicadas (${pct}%)`;
+  document.getElementById('prog-fill').style.width = pct + '%';
 
-  document.getElementById('prog-label').textContent = `Plan de publicaciones · ${mesNombre} 2026`;
-  document.getElementById('prog-pct').textContent = `${posts.length} publicaciones`;
-  document.getElementById('prog-fill').style.width = '100%';
+  const c = document.getElementById('posts-container');
+  if (!posts.length) { c.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><p>No hay publicaciones para este mes.</p></div>`; return; }
 
-  const container = document.getElementById('posts-container');
-
-  if (!posts.length) {
-    container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><p>No hay publicaciones para este mes.</p></div>`;
-    return;
-  }
-
-  container.innerHTML = posts.map(p => {
-    const contenido = p.caption !== '—' ? p.caption : p.copy;
-    const tieneArte = p.arte !== '—';
-    const tieneHashtags = p.hashtags !== '—';
-    const tieneContenido = contenido !== '—';
-    const cc = catClass(p.categoria);
-    const catLabel = p.categoria && p.categoria !== '—' ? `<span class="cat-badge cat-${cc}">${p.categoria}</span>` : '';
-    const tituloLimpio = p.title.replace(/^[🚀🔴💉🌍🩸🔬💼🩺👶🌟📋⏰📅📖]+\s*/, '');
-
+  c.innerHTML = posts.map(p => {
+    const contenido = p.caption || p.copy;
+    const thumb = p._img ? `<img class="thumb-sm" src="${esc(p._img)}" alt="" loading="lazy" onclick="abrirLB(${p.id})" onerror="this.remove()">` : '';
+    const d = new Date(p.date.slice(0,10) + 'T12:00:00');
     return `
       <div class="post-card">
-        <div class="post-card-head">
-          <span class="date-badge">${formatDate(p.date)}</span>
-          <span class="tipo-badge tipo-${p.tipo}">${TIPO_LABELS[p.tipo] || p.tipo}</span>
-          ${catLabel}
-          <span class="post-title">${tituloLimpio}</span>
-        </div>
-        <div class="post-card-body">
-          ${tieneArte ? `
-          <div class="field">
-            <div class="field-label">Arte requerido</div>
-            <div class="field-value arte">${p.arte}</div>
-          </div>` : ''}
-          ${tieneContenido ? `
-          <div class="field">
-            <div class="field-label">Contenido</div>
-            <div class="field-value">${contenido}</div>
-          </div>` : ''}
-          ${tieneHashtags ? `
-          <div class="field">
-            <div class="field-label">Hashtags</div>
-            <div class="field-value hashtags">${p.hashtags}</div>
-          </div>` : ''}
+        <div class="dtile"><small>${d.toLocaleDateString('es-DO',{weekday:'short'}).replace('.','')}</small><b>${d.getDate()}</b><span>${d.toLocaleDateString('es-DO',{month:'short'}).replace('.','')}</span></div>
+        <div class="pc-main">
+          <div class="post-card-head">
+            <span class="post-title">${esc((p.title || p.arte).replace(/^[\p{Extended_Pictographic}\s]+/u, ''))}</span>
+            <span class="tipo-badge tipo-${esc(p.tipo)}">${TIPO_LABELS[p.tipo] || esc(p.tipo)}</span>
+            ${estadoBadge(p.estado)}${areaBadge(p)}${catBadge(p.categoria)}
+          </div>
+          <div class="post-card-body ${thumb ? 'with-thumb' : ''}">
+            ${thumb}
+            ${p.arte ? `<div class="field"><div class="field-label">Arte</div><div class="field-value arte">${esc(p.arte)}</div></div>` : ''}
+            ${contenido ? `<div class="field"><div class="field-label">Contenido</div><div class="field-value">${esc(contenido)}</div></div>` : ''}
+            ${p.hashtags ? `<div class="field"><div class="field-label">Hashtags</div><div class="field-value hashtags">${esc(p.hashtags)}</div></div>` : ''}
+          </div>
         </div>
       </div>`;
   }).join('');
 }
 
-function setMes(mes, btn) {
-  mesActual = mes;
-  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
+/* ---------- GALERÍA ---------- */
+function artesVisibles() { return DATA.filter(p => p._img && ESTADOS_GALERIA.includes(p.estado)); }
+
+function renderGaleria() {
+  const todas = artesVisibles();
+  const enMes = S.gmes === 'todos' ? todas : todas.filter(p => ym(p.date) === S.gmes);
+  const cuenta = k => k === 'todas' ? enMes.length : enMes.filter(p => p._area === k).length;
+  const areaNombre = S.area === 'todas' ? 'Todas las áreas' : AREAS.find(a => a.key === S.area).nombre;
+
+
+  document.getElementById('area-tabs').innerHTML =
+    [{ key: 'todas', nombre: 'Todas' }, ...AREAS].map(a =>
+      `<button class="area-btn ${S.area === a.key ? 'active' : ''}" onclick="go({area:'${a.key}'})">${esc(a.nombre)} <span class="n">${cuenta(a.key)}</span></button>`
+    ).join('');
+
+  const mesesConArte = [...new Set(todas.map(p => ym(p.date)))].sort().reverse();
+  document.getElementById('g-mes').innerHTML = `<option value="todos">Todos los meses</option>` +
+    mesesConArte.map(k => `<option value="${k}" ${k === S.gmes ? 'selected' : ''}>${ymLabel(k)}</option>`).join('');
+
+  const lista = (S.area === 'todas' ? enMes : enMes.filter(p => p._area === S.area)).slice().reverse();
+  document.getElementById('g-count').textContent = `${lista.length} arte${lista.length === 1 ? '' : 's'}`;
+
+  const g = document.getElementById('gallery-container');
+  if (!lista.length) {
+    g.innerHTML = `<div class="empty-box"><strong>Aún no hay artes en ${esc(areaNombre)}</strong>
+      <p>Aquí aparecen las piezas aprobadas, programadas o publicadas que tengan su imagen cargada.
+      Para agregar una: sube la imagen a la carpeta <b>artes</b> del repositorio y en Notion completa
+      <b>Área</b> e <b>Imagen arte</b> (nombre del archivo).</p></div>`;
+    return;
+  }
+  g.innerHTML = `<div class="gallery">` + lista.map(p => `
+    <div class="g-card" onclick="abrirLB(${p.id})">
+      <img class="g-img" src="${esc(p._img)}" alt="${esc(p.arte)}" loading="lazy" onerror="this.style.opacity=.2">
+      <div class="g-body">
+        <div class="g-title">${esc(p.arte || p.title)}</div>
+        <div class="g-meta">${formatDate(p.date)} · ${TIPO_LABELS[p.tipo] || ''}</div>
+        <div class="g-meta">${areaBadge(p)}${estadoBadge(p.estado)}</div>
+      </div>
+    </div>`).join('') + `</div>`;
 }
 
-window.onload = () => {
-  mesActual = detectMesActual();
-  const btns = document.querySelectorAll('.month-btn');
-  btns.forEach(b => b.classList.remove('active'));
-  const idx = { jun: 0, jul: 1, ago: 2 }[mesActual] || 0;
-  btns[idx].classList.add('active');
-  render();
-};
+
+/* ---------- FEED IG (simulación) ---------- */
+const PUBLICABLES = ['Publicado', 'Programado para publicar', 'Aprobado', 'Pendiente por aprobación', 'En revisión', 'Pendiente', 'Borrador', ''];
+function renderFeed() {
+  const t = new Date(), hoy = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  const visible = p => p.estado === 'Publicado' || (p.date.slice(0,10) >= hoy && !['No se publicó', 'Rechazado'].includes(p.estado));
+  const feed = DATA.filter(p => p.tipo === 'feed' && visible(p)).slice().reverse();
+  const pub = feed.filter(p => p.estado === 'Publicado').length;
+  document.getElementById('ig-counts').innerHTML = `<span><b>${feed.length}</b> publicaciones</span><span><b>${pub}</b> publicadas</span><span><b>${feed.length - pub}</b> programadas</span>`;
+
+  const hist = DATA.filter(p => p.tipo === 'story' && visible(p)).slice(-12).reverse();
+  document.getElementById('ig-stories').innerHTML = hist.map(p => {
+    const d = new Date(p.date.slice(0,10) + 'T12:00:00');
+    const bg = p._img ? ` style="background-image:url('${esc(p._img)}')"` : '';
+    return `<button class="ig-story" onclick="abrirPost(${p.id})" title="${esc(p.title || p.arte)}"><div class="r"><div${bg}>${p._img ? '' : d.getDate() + '/' + (d.getMonth()+1)}</div></div><span>${esc((p.arte || p.title).slice(0, 14))}</span></button>`;
+  }).join('');
+
+  document.getElementById('ig-grid').innerHTML = feed.map(p => {
+    const flag = p.estado === 'Publicado' ? '' : `<span class="ig-flag">${p.date > hoy ? 'Programado' : esc(p.estado || 'Sin estado')}</span>`;
+    const inner = p._img
+      ? `<img src="${esc(p._img)}" alt="${esc(p.arte)}" loading="lazy">`
+      : `<div class="ig-ph"><small>${formatDate(p.date)}</small>${esc(p.arte || p.title)}</div>`;
+    return `<button class="ig-cell" onclick="abrirPost(${p.id})">${inner}${flag}<div class="ig-hover">${esc(p.arte || p.title)}</div></button>`;
+  }).join('');
+}
+function abrirPost(id) {
+  const p = DATA.find(x => x.id === id); if (!p) return;
+  abrirLB(id, true);
+}
+
+/* ---------- LIGHTBOX ---------- */
+function abrirLB(id, sinImg) {
+  const p = DATA.find(x => x.id === id); if (!p || (!p._img && !sinImg)) return;
+  document.querySelector('.lb-img-wrap').innerHTML = p._img ? '<img class="lb-img" id="lb-img" alt="" src="' + esc(p._img) + '">' : '<div class="ig-ph" style="position:static;min-height:320px;width:100%;font-size:18px;padding:24px">' + esc(p.arte || p.title) + '<small style="font-size:13px">Arte pendiente de cargar</small></div>';
+  const texto = p.caption || p.copy;
+  const archivo = (p.img || '').split('/').pop() || 'arte';
+  const descargable = !/^https?:/.test(p.img || '');
+  document.getElementById('lb-info').innerHTML = `
+    <div class="g-meta">${formatDate(p.date)} · ${TIPO_LABELS[p.tipo] || ''} ${areaBadge(p)} ${estadoBadge(p.estado)}</div>
+    <h3>${esc(p.arte || p.title)}</h3>
+    ${p.categoria ? `<div>${catBadge(p.categoria)}</div>` : ''}
+    <div class="lb-actions">
+      ${p._img ? `<a class="btn primary" href="${esc(p._img)}" ${descargable ? `download="${esc(archivo)}"` : 'target="_blank" rel="noopener"'}>Descargar arte</a>` : ''}
+      ${texto ? `<button class="btn" onclick="copiarTexto(${p.id})">Copiar texto</button>` : ''}
+    </div>
+    ${texto ? `<div class="field"><div class="field-label">Texto de la publicación</div><div class="field-value">${esc(texto)}</div></div>` : ''}
+    ${p.hashtags ? `<div class="field"><div class="field-label">Hashtags</div><div class="field-value hashtags">${esc(p.hashtags)}</div></div>` : ''}`;
+  document.getElementById('lb').classList.add('open');
+}
+function cerrarLB() { document.getElementById('lb').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarLB(); });
+
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+function copiar(txt, msg) {
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => toast(msg)).catch(() => prompt('Copia el texto:', txt));
+}
+function copiarTexto(id) { const p = DATA.find(x => x.id === id); copiar([p.caption || p.copy, p.hashtags].filter(Boolean).join('\n\n'), 'Texto copiado'); }
+function copiarEnlaceArea() { copiar(location.href, 'Enlace copiado — compártelo con el área'); }
+
+window.addEventListener('hashchange', () => { readHash(); render(); });
+readHash(); writeHash(); render();
 </script>
 </body>
 </html>

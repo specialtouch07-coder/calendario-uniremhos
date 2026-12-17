@@ -1,0 +1,5 @@
+Carpeta de artes del calendario UNIREMHOS
+-----------------------------------------
+Suba aquí solo artes APROBADAS, PROGRAMADAS o PUBLICADAS (JPG o PNG, idealmente menos de 1 MB).
+Nombre sugerido: AAAA-MM-DD-area-tema.jpg  (ej. 2026-12-17-academica-seleccion.jpg) — sin tildes ni espacios.
+Luego, en Notion, escriba ese mismo nombre en la columna "Imagen arte" y elija el "Área".
